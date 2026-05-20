@@ -2,7 +2,7 @@
 
 # HyperIR
 
-**Hyperbolic Interactive Image Retrieval via Dialog**
+**Geometry-Aware Clarifying Question Selection in Hyperbolic Space for Interactive Text-to-Image Retrieval**
 
 *Lorentz-space dialog modeling with sub-cone + Busemann question selection.*
 
@@ -23,10 +23,10 @@
 
 ### Overview
 
-**HyperIR** is a research codebase for **multi-round dialog-based image retrieval** that models the
-dialog state in **hyperbolic (Lorentz) space**. Each turn moves the latent state outward along a
-tangent-space increment, and the agent picks the next question using a geometry-aware
-**sub-cone cut + Busemann direction** scoring rule — *without* invoking an MLLM for every
+**HyperIR** is a codebase for **Interactive Text-to-Image Retrieval** that models the
+dialog in **hyperbolic space**. Each round moves the latent state outward along a
+tangent-space increment, and the assistant picks the next question using a geometry-aware
+**sub-cone partition + Busemann direction** scoring functions— *without* invoking an MLLM for every
 candidate.
 
 ```
@@ -70,7 +70,6 @@ HyperIR/
 │   ├── emb_train_data.sh        # precompute BLIP features on VisDial
 │   ├── stage1.sh                # train the v3 model
 │   ├── test_stage1.sh           # interactive LLM retrieval test
-│   ├── ablations.sh             # full ablation suite (9 rows)
 │   └── README.md
 ├── train_hyperbolic.py          # training entry point
 ├── test_stage1.py               # test-time pipeline (gallery embed + retrieval)
@@ -82,7 +81,7 @@ HyperIR/
 
 ```bash
 # 1. Clone
-git clone https://github.com/<your-org>/HyperIR.git
+git clone https://github.com/haiyLiu/HyperIR.git
 cd HyperIR
 
 # 2. Create env (Python 3.10+)
@@ -94,7 +93,7 @@ pip install torch torchvision torchaudio --index-url https://download.pytorch.or
 pip install transformers datasets pyyaml tqdm pillow numpy scikit-learn
 ```
 
-Recommended hardware: a single 24 GB GPU is enough for `batch_size=512` at `feature_dim=256`.
+Recommended hardware: a single 48 GB GPU is enough for `batch_size=512` at `feature_dim=256`.
 
 ### Data preparation
 
@@ -159,21 +158,7 @@ L  =  L_align  +  λ_ent · L_ent  +  λ_rad · L_rad  +  λ_orth · L_orth
 
 ### Configuration
 
-All hyperparameters live in `configs/hyperbolic.yaml`. The block worth knowing first:
-
-```yaml
-feature_dim: 256          # BLIP text_proj / vision_proj output dim
-tangent_dim: 256          # W^q / W^a / W^c / W^v output dim
-curvature_init: 1.0       # c, softplus(log_c) + floor
-learn_curvature: true     # ablation: false to disable
-
-loss:
-  lambda_align:    1.0
-  lambda_ent:      0.1
-  lambda_rad:      0.3
-  lambda_orth:     0.05
-  beta_curriculum: 0.5    # 0 → equal weighting per turn
-```
+All hyperparameters live in `configs/hyperbolic.yaml`.
 
 ### License
 
@@ -231,7 +216,6 @@ HyperIR/
 │   ├── emb_train_data.sh        # 预计算 VisDial 的 BLIP 特征
 │   ├── stage1.sh                # 训练 v3 模型
 │   ├── test_stage1.sh           # 交互式 LLM 检索测试
-│   ├── ablations.sh             # 消融实验脚本
 │   └── README.md
 ├── train_hyperbolic.py          # 训练入口
 ├── test_stage1.py               # 测试入口
@@ -320,21 +304,7 @@ L  =  L_align  +  λ_ent · L_ent  +  λ_rad · L_rad  +  λ_orth · L_orth
 
 ### 配置
 
-所有超参数集中在 `configs/hyperbolic.yaml`，最值得先了解的段落：
-
-```yaml
-feature_dim: 256          # BLIP text_proj / vision_proj 输出维度
-tangent_dim: 256          # W^q / W^a / W^c / W^v 输出维度
-curvature_init: 1.0       # 曲率 c，softplus(log_c) + floor
-learn_curvature: true     # 消融: false 则曲率固定
-
-loss:
-  lambda_align:    1.0
-  lambda_ent:      0.1
-  lambda_rad:      0.3
-  lambda_orth:     0.05
-  beta_curriculum: 0.5    # 0 → 各轮等权
-```
+所有超参数集中在 `configs/hyperbolic.yaml`。
 
 ### 许可证
 
